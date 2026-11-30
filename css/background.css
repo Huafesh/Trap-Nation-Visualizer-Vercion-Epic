@@ -1,0 +1,805 @@
+/* ------------------------------------------- */
+/* Trap Nation Visualizer - Background Layers */
+/* ------------------------------------------- */
+
+#background-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    z-index: 1;
+    pointer-events: none;
+    background-color: #07080e;
+    perspective: 1200px;
+}
+
+.bg-layer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    will-change: transform;
+    transform-origin: center center;
+    transform-style: preserve-3d;
+}
+
+#bgimg1, #bgimg2, #bgvideo1, #bgvideo2 {
+    position: absolute;
+    top: 0;
+    width: 100vw;
+    height: 100vh;
+    object-fit: cover;
+    object-position: center;
+    opacity: 0.85;
+    filter: blur(22px) brightness(0.72) saturate(1.35);
+    transform: scale(1.15); /* Evitar bordes blancos por el desenfoque */
+    transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), filter 0.4s cubic-bezier(0.16, 1, 0.3, 1), transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    display: block;
+}
+
+/* Modo fondo nítido / sin difuminar */
+.bg-unblurred #bgimg1,
+.bg-unblurred #bgimg2,
+.bg-unblurred #bgvideo1,
+.bg-unblurred #bgvideo2 {
+    filter: blur(0px) brightness(0.85) saturate(1.15) !important;
+    transform: scale(1.02) !important;
+}
+
+/* Modo clásico simétrico Trap Nation (efecto espejo en el centro) */
+.bgleft {
+    left: 0;
+    margin-left: 50%;
+}
+
+.bgright {
+    left: 0;
+    margin-left: -50%;
+    transform: scale(-1.15, 1.15) !important;
+}
+
+.bg-unblurred .bgright {
+    transform: scale(-1.02, 1.02) !important;
+}
+
+/* Modo panorama estándar (sin división simétrica) */
+.bg-fullbleed #bgimg1,
+.bg-fullbleed #bgvideo1 {
+    left: 0;
+    margin-left: 0;
+    transform: scale(1.15) !important;
+}
+
+.bg-fullbleed #bgimg2,
+.bg-fullbleed #bgvideo2 {
+    display: none !important;
+}
+
+/* Viñeta ambiental según el canal Nation */
+.bg-vignette {
+    position: absolute;
+    inset: 0;
+    background: var(--theme-vignette, radial-gradient(circle at center, rgba(255, 252, 0, 0.08) 0%, rgba(10, 11, 18, 0.85) 75%));
+    pointer-events: none;
+    transition: background 0.6s ease;
+    z-index: 2;
+}
+
+/* Aura neón reactiva periférica */
+.bg-vignette-aura {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 3;
+    opacity: 0;
+    background: radial-gradient(circle at center, transparent 35%, var(--primary-color, #ff007f) 125%);
+    mix-blend-mode: screen;
+    will-change: opacity;
+    transition: opacity 0.08s ease-out;
+}
+
+/* Lienzo de partículas atmosféricas (Lluvia Neón & Polvo Cósmico) */
+#bg-atmosphere-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 4;
+    opacity: 0.9;
+    mix-blend-mode: screen;
+}
+
+/* Onda de choque (Shockwave Ripple) en drops */
+.bg-shockwave-ring {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 240px;
+    height: 240px;
+    margin-top: -120px;
+    margin-left: -120px;
+    border-radius: 50%;
+    border: 3px solid var(--primary-color, #ff007f);
+    box-shadow: 0 0 45px var(--primary-glow, rgba(255, 0, 127, 0.7)), inset 0 0 30px var(--primary-glow, rgba(255, 0, 127, 0.5));
+    pointer-events: none;
+    opacity: 0;
+    transform: scale3d(0.1, 0.1, 1);
+    z-index: 5;
+    will-change: transform, opacity;
+}
+
+.bg-shockwave-ring.trigger {
+    animation: bgShockwaveAnim 0.8s cubic-bezier(0.12, 0.8, 0.28, 1) forwards;
+}
+
+@keyframes bgShockwaveAnim {
+    0% {
+        opacity: 0.95;
+        transform: scale3d(0.3, 0.3, 1);
+        filter: blur(0px);
+    }
+    50% {
+        opacity: 0.7;
+        filter: blur(2px);
+    }
+    100% {
+        opacity: 0;
+        transform: scale3d(9.5, 9.5, 1);
+        filter: blur(9px);
+    }
+}
+
+/* Canales RGB Glitch para aberración cromática instantánea */
+.bg-glitch-overlay {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 3;
+    opacity: 0;
+    mix-blend-mode: screen;
+    overflow: hidden;
+    will-change: opacity, transform;
+}
+
+.bg-glitch-overlay.active {
+    opacity: 0.6;
+    animation: bgGlitchFlicker 0.14s steps(2, start) forwards;
+}
+
+@keyframes bgGlitchFlicker {
+    0% {
+        opacity: 0.8;
+        transform: translate3d(-3px, 1px, 0);
+        filter: drop-shadow(4px 0 0 #00f2fe) drop-shadow(-4px 0 0 #ff0055);
+    }
+    50% {
+        opacity: 0.6;
+        transform: translate3d(3px, -1px, 0);
+        filter: drop-shadow(-3px 0 0 #00f2fe) drop-shadow(3px 0 0 #ff0055);
+    }
+    100% {
+        opacity: 0;
+        transform: translate3d(0, 0, 0);
+        filter: none;
+    }
+}
+
+/* --------------------------------------------------------- */
+/* TikTok Glitch Suite (Authentic Stage Tear & RGB Split)    */
+/* --------------------------------------------------------- */
+#content.tiktok-stage-glitch {
+    animation: tiktokStageTear 0.15s steps(2, start) forwards !important;
+}
+
+@keyframes tiktokStageTear {
+    0% {
+        transform: translate3d(-14px, 2px, 0) skewX(-2deg);
+        filter: drop-shadow(-16px 0 0 #fe2c55) drop-shadow(16px 0 0 #25f4ee) contrast(1.3) saturate(1.4);
+    }
+    35% {
+        transform: translate3d(18px, -3px, 0) skewX(2.5deg);
+        filter: drop-shadow(18px 0 0 #fe2c55) drop-shadow(-18px 0 0 #25f4ee) contrast(1.4) saturate(1.5);
+    }
+    70% {
+        transform: translate3d(-8px, 1px, 0) skewX(-1deg);
+        filter: drop-shadow(-8px 0 0 #fe2c55) drop-shadow(8px 0 0 #25f4ee) contrast(1.15);
+    }
+    85% {
+        transform: translate3d(4px, -1px, 0) skewX(0.5deg);
+        filter: drop-shadow(4px 0 0 #fe2c55) drop-shadow(-4px 0 0 #25f4ee);
+    }
+    100% {
+        transform: translate3d(0, 0, 0) skewX(0deg);
+        filter: none;
+    }
+}
+
+.bg-layer.realbg.tiktok-bg-glitch {
+    animation: tiktokBgTear 0.15s steps(2, start) forwards !important;
+}
+
+@keyframes tiktokBgTear {
+    0% {
+        transform: translate3d(12px, -2px, 0) scale(1.08) skewX(1.8deg) !important;
+        filter: contrast(1.3) saturate(1.35) drop-shadow(-14px 0 0 rgba(254, 44, 85, 0.65)) drop-shadow(14px 0 0 rgba(37, 244, 238, 0.65)) !important;
+    }
+    35% {
+        transform: translate3d(-16px, 3px, 0) scale(1.10) skewX(-2deg) !important;
+        filter: contrast(1.4) saturate(1.45) drop-shadow(16px 0 0 rgba(254, 44, 85, 0.7)) drop-shadow(-16px 0 0 rgba(37, 244, 238, 0.7)) !important;
+    }
+    70% {
+        transform: translate3d(6px, -1px, 0) scale(1.05) skewX(0.8deg) !important;
+        filter: contrast(1.15) drop-shadow(-6px 0 0 rgba(254, 44, 85, 0.4)) drop-shadow(6px 0 0 rgba(37, 244, 238, 0.4)) !important;
+    }
+    100% {
+        transform: none;
+        filter: none;
+    }
+}
+
+/* ------------------------------------------- */
+/* Background Motion Grid & Cards             */
+/* ------------------------------------------- */
+.motion-modes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 10px;
+    padding: 0 16px 14px 16px;
+}
+
+.motion-mode-card {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    padding: 12px 10px;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    color: #fff;
+    outline: none;
+}
+
+.motion-mode-card:hover {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: rgba(255, 255, 255, 0.2);
+    transform: translateY(-2px);
+}
+
+.motion-mode-card.active {
+    background: rgba(255, 0, 127, 0.12);
+    border-color: var(--primary-color, #ff007f);
+    box-shadow: 0 0 16px var(--primary-glow, rgba(255, 0, 127, 0.4)), inset 0 0 10px rgba(255, 255, 255, 0.05);
+}
+
+.motion-card-icon {
+    font-size: 15px;
+    color: var(--primary-color, #ff007f);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.05);
+    transition: all 0.2s ease;
+}
+
+.motion-mode-card.active .motion-card-icon {
+    background: var(--primary-color, #ff007f);
+    color: #0c0d14;
+    box-shadow: 0 0 10px var(--primary-glow, rgba(255, 0, 127, 0.5));
+}
+
+.motion-card-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: #f1f3f9;
+    letter-spacing: -0.2px;
+}
+
+.motion-card-desc {
+    font-size: 10px;
+    color: rgba(255, 255, 255, 0.5);
+    line-height: 1.3;
+}
+
+/* ------------------------------------------- */
+/* Epic FX Switches & Atmosphere Selector     */
+/* ------------------------------------------- */
+.bg-fx-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 10px;
+    padding: 0 16px 14px 16px;
+}
+
+.bg-fx-card {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 12px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    transition: all 0.2s ease;
+}
+
+.bg-fx-card:hover {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.15);
+}
+
+.bg-fx-card:has(input:checked) {
+    background: rgba(255, 255, 255, 0.045);
+    border-color: rgba(255, 255, 255, 0.12);
+}
+
+.bg-fx-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    flex: 1;
+}
+
+.bg-fx-icon {
+    font-size: 14px;
+    color: var(--primary-color, #ff007f);
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+    background: rgba(255, 255, 255, 0.05);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.bg-fx-text {
+    min-width: 0;
+}
+
+.bg-fx-text strong {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: #e6ebf5;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.bg-fx-text span {
+    display: block;
+    font-size: 10px;
+    color: rgba(255, 255, 255, 0.45);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Atmosphere Selector Buttons */
+.atmosphere-chip-group {
+    display: flex;
+    gap: 8px;
+    padding: 0 16px 14px 16px;
+    flex-wrap: wrap;
+}
+
+.atmosphere-chip {
+    flex: 1;
+    min-width: 100px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+    padding: 9px 12px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.7);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    transition: all 0.2s ease;
+    outline: none;
+}
+
+.atmosphere-chip:hover {
+    background: rgba(255, 255, 255, 0.07);
+    color: #fff;
+    border-color: rgba(255, 255, 255, 0.2);
+}
+
+.atmosphere-chip.active {
+    background: rgba(255, 0, 127, 0.15);
+    border-color: var(--primary-color, #ff007f);
+    color: #fff;
+    box-shadow: 0 0 14px var(--primary-glow, rgba(255, 0, 127, 0.35));
+}
+
+/* Atmosphere Color Picker & Swatches */
+.atmo-color-container {
+    transition: all 0.25s ease;
+}
+
+.atmo-custom-color-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 14px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+    margin-top: 2px;
+}
+
+.atmo-swatch-btn {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    cursor: pointer;
+    padding: 0;
+    transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.18s ease, box-shadow 0.18s ease;
+    outline: none;
+}
+
+.atmo-swatch-btn:hover {
+    transform: scale(1.22);
+    border-color: #fff;
+    box-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+}
+
+.atmo-swatch-btn:active {
+    transform: scale(0.95);
+}
+
+/* Particle Direction Studio Buttons */
+.particle-direction-group {
+    display: flex;
+    gap: 8px;
+    padding: 0 16px 14px 16px;
+    flex-wrap: wrap;
+}
+
+.particle-dir-chip {
+    flex: 1 1 85px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+    padding: 10px 8px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.7);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+    outline: none;
+    user-select: none;
+    white-space: nowrap;
+}
+
+.particle-dir-chip:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+    border-color: rgba(255, 255, 255, 0.25);
+    transform: translateY(-1px);
+}
+
+.particle-dir-chip.active {
+    background: rgba(255, 0, 127, 0.16);
+    border-color: var(--primary-color, #ff007f);
+    color: #fff;
+    box-shadow: 0 0 14px var(--primary-glow, rgba(255, 0, 127, 0.35));
+}
+
+.particle-dir-chip i {
+    font-size: 12px;
+    color: var(--primary-color, #ff007f);
+    transition: transform 0.2s ease;
+}
+
+.particle-dir-chip:hover i {
+    transform: scale(1.18);
+}
+
+/* ------------------------------------------------------------- */
+/* Modo Fondo de Color Sólido (Minimalista / Rosado / Negro OLED) */
+/* ------------------------------------------------------------- */
+:root {
+    --solid-bg-color: #000000;
+}
+
+body.bg-solid-color #background-container,
+body.bg-pure-black #background-container {
+    background-color: var(--solid-bg-color, #000000) !important;
+}
+
+body.bg-solid-color #background-container .bg-layer,
+body.bg-pure-black #background-container .bg-layer {
+    opacity: 0 !important;
+    display: none !important;
+}
+
+body.bg-solid-color .bg-glitch-overlay,
+body.bg-solid-color .bg-vignette,
+body.bg-solid-color .bg-vignette-aura,
+body.bg-pure-black .bg-glitch-overlay,
+body.bg-pure-black .bg-vignette,
+body.bg-pure-black .bg-vignette-aura {
+    display: none !important;
+}
+
+body.bg-solid-color #bg-atmosphere-canvas,
+body.bg-pure-black #bg-atmosphere-canvas {
+    opacity: 0.35 !important;
+}
+
+.solid-color-chips-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.solid-color-chip {
+    flex: 1;
+    min-width: 90px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 9px;
+    padding: 7px 10px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.8);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    outline: none;
+}
+
+.solid-color-chip:hover {
+    background: rgba(255, 255, 255, 0.09);
+    border-color: rgba(255, 255, 255, 0.25);
+    color: #ffffff;
+    transform: translateY(-1px);
+}
+
+.solid-color-chip.active {
+    background: rgba(0, 242, 254, 0.16) !important;
+    border-color: #00f2fe !important;
+    color: #ffffff !important;
+    box-shadow: 0 0 14px rgba(0, 242, 254, 0.4) !important;
+    transform: translateY(-1px);
+}
+
+.solid-color-preview {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    display: inline-block;
+    flex-shrink: 0;
+}
+
+/* ------------------------------------------------------------- */
+/* Modo Cámara VHS Retro (Cinta Analógica, Scanlines, OSD, Glitch) */
+/* ------------------------------------------------------------- */
+.vhs-overlay-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    pointer-events: none;
+    z-index: 80;
+    overflow: hidden;
+}
+
+/* Líneas de escaneo horizontales CRT / Scanlines */
+.vhs-scanlines {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.28) 0px,
+        rgba(0, 0, 0, 0.28) 2px,
+        transparent 2px,
+        transparent 4px
+    );
+    opacity: 0.72;
+    mix-blend-mode: multiply;
+}
+
+/* Barra de distorsión y tracking analógico */
+.vhs-tracking-bar {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: 22px;
+    background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0.12) 25%,
+        rgba(255, 255, 255, 0.38) 50%,
+        rgba(255, 255, 255, 0.12) 75%,
+        rgba(255, 255, 255, 0) 100%
+    );
+    filter: blur(1.5px);
+    opacity: 0.22;
+    transition: opacity 0.12s ease;
+    mix-blend-mode: screen;
+    will-change: transform;
+}
+
+/* Viñeta analógica y oscurecimiento en bordes */
+.vhs-vignette {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    box-shadow: inset 0 0 100px rgba(0, 0, 0, 0.6), inset 0 0 220px rgba(0, 0, 0, 0.4);
+}
+
+/* Grano analógico de cinta */
+.vhs-grain {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 0);
+    background-size: 3px 3px;
+    opacity: 0.55;
+}
+
+/* Retro VCR On-Screen Display (OSD) */
+.vhs-osd {
+    position: absolute;
+    font-family: 'Courier New', Courier, monospace, 'Outfit', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: #4ade80;
+    text-shadow: 0 0 8px rgba(74, 222, 128, 0.7), 2px 2px 2px rgba(0, 0, 0, 0.9);
+    letter-spacing: 2px;
+    line-height: 1.5;
+    user-select: none;
+    pointer-events: none;
+    z-index: 8;
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* 1. Arriba Derecha (Predeterminado: no choca con el título en la esquina superior izquierda) */
+.vhs-osd.pos-top-right {
+    top: 78px;
+    right: 32px;
+    left: auto;
+    bottom: auto;
+    text-align: right;
+}
+.vhs-osd.pos-top-right .vhs-osd-play {
+    justify-content: flex-end;
+}
+
+/* 2. Arriba Izquierda (Espaciado hacia abajo para no colisionar con el título) */
+.vhs-osd.pos-top-left {
+    top: 85px;
+    left: 32px;
+    right: auto;
+    bottom: auto;
+    text-align: left;
+}
+.vhs-osd.pos-top-left .vhs-osd-play {
+    justify-content: flex-start;
+}
+
+/* 3. Abajo Derecha (Esquina inferior derecha sobre la barra del reproductor) */
+.vhs-osd.pos-bottom-right {
+    bottom: 95px;
+    right: 32px;
+    top: auto;
+    left: auto;
+    text-align: right;
+}
+.vhs-osd.pos-bottom-right .vhs-osd-play {
+    justify-content: flex-end;
+}
+
+/* 4. Abajo Izquierda (Esquina inferior izquierda sobre la barra del reproductor) */
+.vhs-osd.pos-bottom-left {
+    bottom: 95px;
+    left: 32px;
+    top: auto;
+    right: auto;
+    text-align: left;
+}
+.vhs-osd.pos-bottom-left .vhs-osd-play {
+    justify-content: flex-start;
+}
+
+/* Estilo REC (Rojo analógico vintage de cámara de mano) */
+.vhs-osd.style-rec {
+    color: #ff3856;
+    text-shadow: 0 0 10px rgba(255, 56, 86, 0.8), 2px 2px 2px rgba(0, 0, 0, 0.95);
+}
+.vhs-osd.style-rec .vhs-sp-badge {
+    border-color: #ff3856;
+    color: #ff3856;
+}
+.vhs-rec-dot {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background-color: #ff3856;
+    box-shadow: 0 0 8px #ff3856;
+    margin-right: 4px;
+    animation: vhsRecBlink 1s infinite steps(1);
+}
+@keyframes vhsRecBlink {
+    0%, 49% { opacity: 1; }
+    50%, 100% { opacity: 0.15; }
+}
+
+.vhs-osd-play {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.vhs-play-icon {
+    display: inline-block;
+    animation: vhsPlayBlink 1.2s infinite ease-in-out;
+}
+
+@keyframes vhsPlayBlink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.2; }
+}
+
+.vhs-sp-badge {
+    display: inline-block;
+    font-size: 11px;
+    border: 1px solid currentColor;
+    padding: 1px 5px;
+    border-radius: 3px;
+    margin-left: 6px;
+    line-height: 1.2;
+}
+
+.vhs-osd-time {
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.92);
+    text-shadow: 0 0 6px rgba(255, 255, 255, 0.5), 2px 2px 2px rgba(0, 0, 0, 0.9);
+}
+
+/* Filtro general y Aberración Cromática reactiva en Modo VHS */
+body.vhs-mode-active #content,
+body.vhs-mode-active #background-container {
+    filter: contrast(1.08) saturate(1.15) brightness(1.03);
+    transition: filter 0.08s ease;
+}
+
+body.vhs-mode-active.vhs-kick-glitch #content {
+    filter: contrast(1.18) saturate(1.3) drop-shadow(-3px 0 rgba(255, 0, 90, 0.7)) drop-shadow(3px 0 rgba(0, 240, 255, 0.7));
+}
+
+

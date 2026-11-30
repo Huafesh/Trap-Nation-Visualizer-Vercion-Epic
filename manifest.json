@@ -1,0 +1,30 @@
+{
+  "name": "Trap Nation Visualizer & Player",
+  "short_name": "Trap Nation",
+  "description": "Visualizador reactivo de audio y reproductor de música Trap Nation",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#080a10",
+  "theme_color": "#ff0055",
+  "icons": [
+    {
+      "src": "./img/app_icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./img/favicon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./img/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

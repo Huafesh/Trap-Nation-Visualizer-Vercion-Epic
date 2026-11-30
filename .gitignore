@@ -1,0 +1,24 @@
+.vs/
+
+# Added by automation
+.env
+.env.*
+
+# Dependencias
+node_modules/
+
+# Builds y salidas generadas
+dist/
+www/
+android/build/
+android/app/build/
+android/.gradle/
+android/.idea/
+android/local.properties
+android/capacitor-cordova-android-plugins/build/
+.firebase/
+
+# Logs y temporales
+*.log
+node_out.txt
+scratch/

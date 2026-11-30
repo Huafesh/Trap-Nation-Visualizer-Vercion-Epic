@@ -1,0 +1,47 @@
+{
+  "name": "trap-nation-desktop",
+  "version": "2.0.0",
+  "description": "Trap Nation Visualizer & Audio Player - Desktop Master Edition",
+  "main": "main-electron.js",
+  "scripts": {
+    "start": "electron .",
+    "pack": "electron-builder --dir",
+    "dist": "electron-builder",
+    "android:add": "npx cap add android",
+    "android:sync": "npx cap sync android",
+    "android:open": "npx cap open android",
+    "android:build": "node sync-www.js && npx cap sync android"
+  },
+  "keywords": [
+    "trap-nation",
+    "audio-visualizer",
+    "music-player",
+    "web-audio",
+    "desktop",
+    "electron",
+    "android",
+    "capacitor"
+  ],
+  "author": "Trap Nation Community",
+  "license": "MIT",
+  "build": {
+    "appId": "com.trapnation.desktop",
+    "productName": "Trap Nation",
+    "win": {
+      "target": "nsis",
+      "icon": "Huafesh.ico"
+    },
+    "directories": {
+      "output": "dist"
+    }
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.5.2",
+    "@capacitor/core": "^8.5.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.5.2",
+    "electron": "^29.1.0",
+    "electron-builder": "^24.13.3"
+  }
+}
